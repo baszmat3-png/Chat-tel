@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة تحكم المنصة</title>
+<style>
+:root{--bg:#0f1823;--cd:#1b2635;--tx:#fff;--mu:#8a98a9;--bl:#2f9bf5;--rd:#ef4f5f;--gr:#3cb54a;--or:#f59a2c;--ln:#2a3a50}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.in,select.in,textarea.in{background:#121c29;border:1px solid var(--ln);border-radius:10px;padding:9px 12px;width:100%;outline:0}
+.in:focus{border-color:var(--bl)}
+.btn{background:var(--bl);border:0;border-radius:10px;padding:8px 14px;cursor:pointer;color:#fff;font-weight:600}
+.btn.s{padding:4px 10px;font-size:13px}.btn.g{background:#2a3f5c}.btn.r{background:var(--rd)}.btn.o{background:var(--gr)}
+#login{max-width:340px;margin:18vh auto;padding:24px;background:var(--cd);border-radius:18px;display:grid;gap:12px;text-align:center}
+#app{display:none;min-height:100vh}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--cd);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;flex:1}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
+nav button{background:var(--cd);border:0;border-radius:20px;padding:8px 16px;white-space:nowrap;cursor:pointer;color:var(--mu)}
+nav button.on{background:#2a3f5c;color:var(--bl);font-weight:700}
+nav .bd{background:var(--rd);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;margin-inline-start:6px}
+main{padding:6px 12px 40px;max-width:1100px;margin:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.c{background:var(--cd);border-radius:14px;padding:14px}.c b{display:block;font-size:28px}.c span{color:var(--mu);font-size:13px}
+.box{background:var(--cd);border-radius:14px;padding:14px;margin-bottom:14px}.box h3{margin:0 0 10px;font-size:16px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{padding:9px 8px;text-align:start;border-bottom:1px solid var(--ln);vertical-align:top;font-size:14px}th{color:var(--mu);font-weight:500}
+.tag{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;background:#2a3f5c}
+.tag.r{background:#5a2330;color:#ff9aa6}.tag.g{background:#1f4a2a;color:#8be29b}.tag.o{background:#5a4318;color:#ffc66b}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.row>*{flex:1;min-width:140px}.row>.btn{flex:0 0 auto}
+.mono{font-family:ui-monospace,monospace;font-size:12px;color:var(--mu);word-break:break-all}
+.msg{background:#121c29;border-radius:10px;padding:8px 12px;margin-bottom:6px}.msg small{color:var(--mu)}
+.bars{display:flex;gap:8px;align-items:flex-end;height:120px}.bars div{flex:1;background:var(--bl);border-radius:6px 6px 0 0;min-height:3px;position:relative}
+.bars i{position:absolute;top:-20px;width:100%;text-align:center;font-style:normal;font-size:12px;color:var(--mu)}.bars u{position:absolute;bottom:-20px;width:100%;text-align:center;font-size:11px;color:var(--mu);text-decoration:none}
+.note{color:var(--mu);font-size:13px;line-height:1.8}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2a3f5c;padding:10px 18px;border-radius:12px;display:none;z-index:9}
+</style></head><body>
+<div id="login"><div style="font-size:42px">🛡️</div><h2 style="margin:0">لوحة التحكم</h2>
+<input class="in" id="pw" type="password" placeholder="كلمة مرور المشرف" autocomplete="current-password">
+<button class="btn" id="go">دخول</button><div id="lerr" style="color:var(--rd);min-height:20px"></div></div>
+
+<div id="app"><header><h1>🛡️ لوحة تحكم المنصة</h1><button class="btn g s" id="out">خروج</button></header>
+<nav id="nav"></nav><main id="main"></main></div><div id="toast"></div>
+
+<script>
+var URL_="https://xlbgcvoldlmvkjlnqjun.supabase.co",KEY="sb_publishable_rkM-lmkkQNwEyMMDDQ_law_2p8tGvWq";
+var PW="",TAB="stats",CACHE={};
+var TABS=[["stats","المؤشرات"],["flags","الرصد والتنبيهات"],["accounts","الحسابات"],["words","الكلمات المحظورة"],["orders","الأوامر القضائية"],["audit","سجل التدقيق"],["settings","الإعدادات"]];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
+function dt(s){try{return new Date(s).toLocaleString("ar-IQ",{dateStyle:"short",timeStyle:"short"})}catch(e){return s}}
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){t.style.display="none"},2600)}
+function api(op,args){return fetch(URL_+"/rest/v1/rpc/chat_admin",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({pw:PW,op:op,args:args||{}})})
+ .then(function(r){return r.json()}).then(function(j){if(j&&j.error){if(j.error=="unauthorized"||j.error=="locked"){logout(j.error=="locked"?"تم قفل الدخول 15 دقيقة بعد محاولات فاشلة":"انتهت الجلسة")}throw new Error(j.error)}return j})}
+function logout(m){PW="";try{sessionStorage.removeItem("apw")}catch(e){}$("app").style.display="none";$("login").style.display="grid";$("lerr").textContent=m||""}
+function login(){PW=$("pw").value;$("lerr").textContent="";api("ping").then(function(){try{sessionStorage.setItem("apw",PW)}catch(e){}$("login").style.display="none";$("app").style.display="block";show("stats");badge()}).catch(function(e){if(e.message!="locked")$("lerr").textContent="كلمة المرور غير صحيحة"})}
+$("go").onclick=login;$("pw").onkeydown=function(e){if(e.key=="Enter")login()};$("out").onclick=function(){logout("")};
+try{var sp=sessionStorage.getItem("apw");if(sp){$("pw").value=sp;login()}}catch(e){}
+
+function nav(){$("nav").innerHTML=TABS.map(function(t){return '<button class="'+(t[0]==TAB?"on":"")+'" data-t="'+t[0]+'">'+t[1]+(t[0]=="flags"&&CACHE.open?'<span class="bd">'+CACHE.open+'</span>':"")+'</button>'}).join("")}
+$("nav").onclick=function(e){var b=e.target.closest("[data-t]");if(b)show(b.dataset.t)};
+function badge(){api("stats").then(function(s){CACHE.open=s.flags_open;nav()})}
+function show(t){TAB=t;nav();$("main").innerHTML='<p class="note">جارٍ التحميل…</p>';(V[t]||V.stats)().catch(function(e){if(e&&e.message&&e.message!="unauthorized")$("main").innerHTML='<p class="note">تعذّر التحميل: '+esc(e.message)+'</p>'})}
+function tbl(h,rows){return '<div class="tw"><table><tr>'+h.map(function(x){return '<th>'+x+'</th>'}).join("")+'</tr>'+(rows.length?rows.join(""):'<tr><td colspan="'+h.length+'" class="note">لا توجد بيانات</td></tr>')+'</table></div>'}
+var V={
+stats:function(){return api("stats").then(function(s){CACHE.open=s.flags_open;nav();
+ var max=Math.max.apply(null,s.daily.map(function(x){return x.n}).concat([1]));
+ $("main").innerHTML='<div class="cards">'+[["الحسابات",s.accounts],["الموقوفة",s.suspended],["الرسائل",s.messages],["تنبيهات بلا مراجعة",s.flags_open],["أوامر قضائية سارية",s.orders_active],["كلمات الرصد",s.words]].map(function(c){return '<div class="c"><b>'+c[1]+'</b><span>'+c[0]+'</span></div>'}).join("")+'</div>'
+ +'<div class="box"><h3>الرسائل خلال آخر 7 أيام</h3><div class="bars" style="margin-bottom:26px">'+(s.daily.length?s.daily.map(function(x){return '<div style="height:'+Math.max(3,Math.round(x.n/max*100))+'%"><i>'+x.n+'</i><u>'+esc(x.d.slice(5))+'</u></div>'}).join(""):'<span class="note">لا نشاط</span>')+'</div></div>'})},
+
+flags:function(){return api("flags",CACHE.allflags?{all:1}:{}).then(function(r){
+ $("main").innerHTML='<div class="row"><label class="note"><input type="checkbox" id="af" '+(CACHE.allflags?"checked":"")+'> عرض المراجَع منها أيضاً</label></div>'
+ +'<div class="box"><h3>رسائل رصدها النظام</h3>'+tbl(["الوقت","الحساب","الكلمة","الإجراء","نص الرسالة","القرار"],r.rows.map(function(f){return '<tr><td>'+dt(f.created_at)+'</td><td>'+esc(f.name||"—")+'<div class="mono">'+esc(f.device_id)+'</div><span class="tag '+(f.status=="suspended"?"r":"g")+'">'+(f.status=="suspended"?"موقوف":"نشط")+'</span></td><td><b>'+esc(f.matched)+'</b></td><td><span class="tag '+(f.action=="suspend"?"r":"o")+'">'+(f.action=="suspend"?"حظر فوري":"تنبيه")+'</span></td><td>'+esc(f.body||"")+'</td><td>'+(f.reviewed?'<span class="tag g">روجع</span><div class="note">'+esc(f.review_note||"")+'</div>':'<button class="btn s o" data-rv="'+f.id+'" data-re="1">إعادة تفعيل الحساب</button> <button class="btn s g" data-rv="'+f.id+'">إبقاء الحظر</button>')+'</td></tr>'}))+'</div>';
+ $("af").onchange=function(){CACHE.allflags=this.checked;show("flags")};
+ $("main").onclick=function(e){var b=e.target.closest("[data-rv]");if(!b)return;var n=prompt("ملاحظة المراجعة (اختياري)")||"";api("review_flag",{id:b.dataset.rv,note:n,reinstate:b.dataset.re?"true":"false"}).then(function(){toast("تم");show("flags");badge()})}})},
+
+accounts:function(){return api("accounts",{q:CACHE.q||""}).then(function(r){
+ $("main").innerHTML='<div class="row"><input class="in" id="q" placeholder="بحث بالاسم أو المعرّف" value="'+esc(CACHE.q||"")+'"><button class="btn" id="sq">بحث</button></div>'
+ +'<div class="box">'+tbl(["الحساب","الحالة","الرسائل","آخر ظهور","إجراء"],r.rows.map(function(a){return '<tr><td>'+esc(a.name||"—")+' <span class="note">@'+esc(a.username||"")+'</span><div class="mono">'+esc(a.device_id)+'</div></td><td><span class="tag '+(a.status=="suspended"?"r":"g")+'">'+(a.status=="suspended"?"موقوف":"نشط")+'</span><div class="note">'+esc(a.reason||"")+'</div></td><td>'+a.msg_count+'</td><td>'+dt(a.last_seen)+'</td><td>'+(a.status=="suspended"?'<button class="btn s o" data-st="active" data-d="'+esc(a.device_id)+'">رفع الإيقاف</button>':'<button class="btn s r" data-st="suspended" data-d="'+esc(a.device_id)+'">إيقاف</button>')+' <button class="btn s g" data-oc="'+esc(a.device_id)+'">أمر قضائي</button></td></tr>'}))+'</div>';
+ $("sq").onclick=function(){CACHE.q=$("q").value;show("accounts")};$("q").onkeydown=function(e){if(e.key=="Enter")$("sq").click()};
+ $("main").onclick=function(e){var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.st){var rs=b.dataset.st=="suspended"?prompt("سبب الإيقاف"):"";if(b.dataset.st=="suspended"&&rs===null)return;api("set_status",{device_id:b.dataset.d,status:b.dataset.st,reason:rs}).then(function(){toast("تم");show("accounts")})}
+  if(b.dataset.oc){CACHE.prefill=b.dataset.oc;show("orders")}}})},
+
+words:function(){return api("words").then(function(r){
+ $("main").innerHTML='<div class="box"><h3>إضافة كلمة أو عبارة</h3><div class="row"><input class="in" id="nw" placeholder="الكلمة أو العبارة"><input class="in" id="nc" placeholder="التصنيف (إرهاب / إجرام …)" value="إرهاب"><select class="in" id="na"><option value="suspend">حظر الحساب فوراً</option><option value="flag">تنبيه للمراجعة فقط</option></select><button class="btn" id="aw">إضافة</button></div>'
+ +'<p class="note">يطبّق النظام تطبيعاً قبل المطابقة: يزيل الفواصل والمسافات والرموز والتشكيل والتطويل، يوحّد الألف والياء والتاء المربوطة، ويختصر تكرار الحروف، . وتُرصد الكلمة حتى لو كُتبت «د.ا.ع.ش» أو «دااااعش».</p></div>'
+ +'<div class="box"><h3>اختبار نص</h3><div class="row"><input class="in" id="tt" placeholder="اكتب نصاً لمعرفة ما سيرصده النظام"><button class="btn g" id="tb">فحص</button></div><div id="tr" class="note"></div></div>'
+ +'<div class="box">'+tbl(["الكلمة","التصنيف","الإجراء","الحالة",""],r.rows.map(function(w){return '<tr><td><b>'+esc(w.word)+'</b></td><td>'+esc(w.category)+'</td><td><span class="tag '+(w.action=="suspend"?"r":"o")+'">'+(w.action=="suspend"?"حظر فوري":"تنبيه")+'</span></td><td>'+(w.active?'<span class="tag g">فعّالة</span>':'<span class="tag">معطّلة</span>')+'</td><td><button class="btn s g" data-tg="'+w.id+'">'+(w.active?"تعطيل":"تفعيل")+'</button> <button class="btn s r" data-dl="'+w.id+'">حذف</button></td></tr>'}))+'</div>';
+ $("aw").onclick=function(){api("add_word",{word:$("nw").value,category:$("nc").value,action:$("na").value}).then(function(){toast("أُضيفت");show("words")}).catch(function(e){if(e.message=="too_short")toast("الكلمة قصيرة (4 أحرف على الأقل)")})};
+ $("tb").onclick=function(){api("test_text",{text:$("tt").value}).then(function(x){$("tr").innerHTML='بعد التطبيع: <span class="mono">'+esc(x.normalized)+'</span><br>'+(x.matches.length?'<b style="color:var(--rd)">مطابقة: '+x.matches.map(esc).join("، ")+'</b>':'لا توجد مطابقة')})};
+ $("main").onclick=function(e){var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.tg)api("toggle_word",{id:b.dataset.tg}).then(function(){show("words")});
+  if(b.dataset.dl&&confirm("حذف الكلمة؟"))api("del_word",{id:b.dataset.dl}).then(function(){show("words")})}})},
+
+orders:function(){return api("orders").then(function(r){
+ $("main").innerHTML='<div class="box"><h3>تسجيل أمر قضائي</h3><p class="note">الاطلاع على رسائل أي حساب لا يتاح إلا بوجود أمر قضائي ساري، ويُسجَّل كل اطلاع في سجل التدقيق.</p>'
+ +'<div class="row"><input class="in" id="on" placeholder="رقم الأمر *"><input class="in" id="oc" placeholder="المحكمة *"><input class="in" id="oj" placeholder="القاضي"></div>'
+ +'<div class="row"><input class="in" id="od" placeholder="معرّف الحساب المستهدف *" value="'+esc(CACHE.prefill||"")+'"><input class="in" id="oy" type="number" min="1" max="365" value="30" placeholder="مدة السريان بالأيام"></div>'
+ +'<div class="row"><textarea class="in" id="or" rows="2" placeholder="سبب الأمر / رقم القضية"></textarea><button class="btn" id="ao">تسجيل الأمر</button></div></div>';CACHE.prefill="";
+ $("main").innerHTML+='<div class="box"><h3>الأوامر</h3>'+tbl(["الأمر","المحكمة","الحساب","ينتهي","الحالة",""],r.rows.map(function(o){return '<tr><td>'+esc(o.order_no)+'<div class="note">'+esc(o.reason||"")+'</div></td><td>'+esc(o.court)+'<div class="note">'+esc(o.judge||"")+'</div></td><td>'+esc(o.name||"—")+'<div class="mono">'+esc(o.target_device)+'</div></td><td>'+dt(o.expires_at)+'</td><td><span class="tag '+(o.valid?"g":"r")+'">'+(o.valid?"ساري":(o.status=="revoked"?"ملغى":"منتهٍ"))+'</span></td><td>'+(o.valid?'<button class="btn s" data-vw="'+o.id+'">اطلاع على الرسائل</button> <button class="btn s r" data-rv="'+o.id+'">إلغاء</button>':'')+'</td></tr>'}))+'</div><div id="cv"></div>';
+ $("ao").onclick=function(){api("add_order",{order_no:$("on").value,court:$("oc").value,judge:$("oj").value,target_device:$("od").value,reason:$("or").value,days:+$("oy").value}).then(function(){toast("سُجّل الأمر");show("orders")}).catch(function(e){if(e.message=="missing_fields")toast("أكمل الحقول المطلوبة")})};
+ $("main").onclick=function(e){var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.rv&&confirm("إلغاء الأمر؟"))api("revoke_order",{id:b.dataset.rv}).then(function(){show("orders")});
+  if(b.dataset.vw)api("court_view",{id:b.dataset.vw}).then(function(x){$("cv").innerHTML='<div class="box"><h3>رسائل الحساب — أمر '+esc(x.order.order_no)+'</h3><p class="note">'+x.rows.length+' رسالة. تم تسجيل هذا الاطلاع في سجل التدقيق.</p>'+(x.rows.map(function(m){return '<div class="msg"><small>'+dt(m.created_at)+' • '+esc(m.chat_name)+'</small><div>'+esc(m.body)+'</div></div>'}).join("")||'<p class="note">لا توجد رسائل</p>')+'</div>';$("cv").scrollIntoView()}).catch(function(e){toast("الأمر غير ساري")})}})},
+
+audit:function(){return api("audit").then(function(r){
+ var L={auto_suspend:"إيقاف تلقائي",set_status:"تغيير حالة حساب",add_word:"إضافة كلمة",del_word:"حذف كلمة",review_flag:"مراجعة تنبيه",add_order:"تسجيل أمر قضائي",revoke_order:"إلغاء أمر",court_view:"اطلاع قضائي على الرسائل",change_password:"تغيير كلمة المرور"};
+ $("main").innerHTML='<div class="box">'+tbl(["الوقت","الإجراء","التفاصيل"],r.rows.map(function(a){return '<tr><td>'+dt(a.at)+'</td><td>'+esc(L[a.action]||a.action)+'</td><td class="mono">'+esc(JSON.stringify(a.detail))+'</td></tr>'}))+'</div>'})},
+
+settings:function(){$("main").innerHTML='<div class="box"><h3>تغيير كلمة المرور</h3><div class="row"><input class="in" id="p1" type="password" placeholder="كلمة مرور جديدة (10 أحرف فأكثر)"><button class="btn" id="cp">تغيير</button></div></div>'
+ +'<div class="box"><h3>سياسة الرصد</h3><p class="note">• «حظر فوري»: يُوقف الحساب لحظة وصول الرسالة ويُمنع من الإرسال، ويظهر في «الرصد والتنبيهات» لمراجعته ورفع الإيقاف عند الخطأ.<br>• «تنبيه»: لا يوقف الحساب، يُسجَّل للمراجعة فقط (يناسب الكلمات ذات الاستخدام العام كالأخبار).<br>• المطابقة تتم على النص بعد إزالة الفواصل، لذا تجنّب الكلمات القصيرة لتقليل الإنذارات الكاذبة.<br>• الاطلاع على بقية رسائل أي حساب يتطلب أمراً قضائياً ساري المفعول.</p></div>';
+ $("cp").onclick=function(){var n=$("p1").value;api("change_password",{new:n}).then(function(){PW=n;try{sessionStorage.setItem("apw",n)}catch(e){}toast("تم تغيير كلمة المرور");$("p1").value=""}).catch(function(e){if(e.message=="weak_password")toast("كلمة المرور قصيرة")})};return Promise.resolve()}
+};
+</script></body></html>

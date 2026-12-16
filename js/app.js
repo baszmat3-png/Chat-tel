@@ -19,7 +19,7 @@ var chats=[
  {n:"وظائف العراق",s:"فرص عمل جديدة اليوم",t:"12:40 ص",u:3,m:1},
  {n:"سعد الحسناوي",s:"تمام نتواصل بعدين",t:"أمس"}];
 var contacts=[["حسين ٥","2:55"],["الصيدلاني محمد","2:37"],["Sattar Albadri","2:36"],["مالك حش","2:35"],["بكر رجل البرية","2:34"],["دورة وصيانة حاسبات","2:34"],["الحصيني","2:28"],["ضابط ك","2:28"],["Abu Ommer","2:11"]];
-var stories=[["أحمد","friends"],["الاصطورة","public"],["مكتبة","public"],["سارة","friends"],["شركة","public"]],sfl="all",tab=0,flt=0,ms={},conn=1,FL=[["الكل",479],["استثمار",8],["بوتات",2],["تسجيل",1],["مجموعات",4]];
+var stories=[{n:"أحمد",a:"friends",t:"صباح الخير يا أصدقاء ☀️",h:"قبل ساعة"},{n:"الاصطورة",a:"public",t:"عروض جديدة اليوم 🔥 تفضلوا بالزيارة",h:"أمس 11:02 م"},{n:"مكتبة",a:"public",t:"وصلت إصدارات جديدة من الكتب 📚",h:"أمس 9:15 م"},{n:"سارة",a:"friends",t:"يوم جميل ✨",h:"أمس 6:40 م"},{n:"شركة",a:"public",t:"نعلن عن وظائف شاغرة، راسلونا في الخاص",h:"أمس 2:10 م"}],sfl="all",tab=0,flt=0,ms={},conn=1,FL=[["الكل",479],["استثمار",8],["بوتات",2],["تسجيل",1],["مجموعات",4]];
 var SA=[["الحساب","الرقم، اسم المستخدم، النبذة","user","#2a8fe8"],["إعدادات المحادثات","خلفية الشاشة، الوضع الليلي، المؤثرات الحركية","chat","#f59a2c"],["الخصوصية والأمان","آخر ظهور، الأجهزة، مفاتيح المرور","key","#3cb54a"],["الإشعارات","الأصوات، المكالمات، الشارات","vol","#ef4f5f"],["البيانات والتخزين","إعدادات تنزيل الوسائط","pie","#5a6ff0"],["مجلدات المحادثات","فرز المحادثات في مجلدات","fold","#2a8fe8"],["الأجهزة","إدارة الأجهزة المتصلة","lap","#2bb5b8"],["توفير الطاقة","تقليل استهلاك الطاقة عند انخفاض الشحن","bat","#f07b22"],["اللغة","العربية","globe","#9a5cf0"]];
 var SB=[["العضوية المميزة","","star","#7a6cf0"],["النجوم","","star","#f59a2c"],["الأعمال","","store","#ef4f5f"],["إرسال هدية","","gift","#f07b22"]];
 var SC=[["اسأل سؤالاً","","chat","#f59a2c"],["الأسئلة الشائعة","","help","#2a8fe8"],["الميزات","","bulb","#9a5cf0"],["سياسة الخصوصية","","shield","#3cb54a"]];
@@ -34,7 +34,7 @@ function hdr(){
 function body(){
  var h="";
  if(tab==0){
-  h+='<div class="sr"><div class="sj" data-act="addstory"><div class="sa my" style="'+bg(2)+'"><b>'+esc((S.name||"ق").trim()[0])+'</b><i>+</i></div><span>قصتي</span></div>'+stories.filter(function(x){return sfl=="all"||x[1]==sfl}).map(function(x,i){return '<div class="sj" data-act="vstory" data-x="'+esc(x[0])+'"><div class="sa '+x[1]+'" style="'+bg(i+4)+'"><b>'+esc(x[0].trim()[0])+'</b></div><span>'+esc(x[0])+'</span></div>'}).join("")+'</div><div class="bar sf">'+[["all","الكل"],["friends","الأصدقاء"],["public","العامة"]].map(function(f){return '<div class="'+(sfl==f[0]?'on':'')+'" data-act="sfl" data-x="'+f[0]+'">'+f[1]+'</div>'}).join("")+'</div>';
+  var mine=stories.filter(function(x){return x.me})[0];h+='<div class="sr"><div class="sj" data-act="'+(mine?'vstory':'addstory')+'" data-x="'+(mine?stories.indexOf(mine):'')+'"><div class="sa my" style="'+bg(2)+'"><b>'+esc((S.name||"ق").trim()[0])+'</b><i data-act="addstory">+</i></div><span>قصتي</span></div>'+stories.filter(function(x){return !x.me&&(sfl=="all"||x.a==sfl)}).map(function(x,i){return '<div class="sj" data-act="vstory" data-x="'+stories.indexOf(x)+'"><div class="sa '+x.a+(x.seen?' seen':'')+'" style="'+bg(i+4)+'"><b>'+esc(x.n.trim()[0])+'</b></div><span>'+esc(x.n)+'</span></div>'}).join("")+'</div><div class="bar sf">'+[["all","الكل"],["friends","الأصدقاء"],["public","العامة"]].map(function(f){return '<div class="'+(sfl==f[0]?'on':'')+'" data-act="sfl" data-x="'+f[0]+'">'+f[1]+'</div>'}).join("")+'</div>';
   h+='<div class="bar">'+FL.map(function(f,i){return '<div class="'+(i==flt?'on':'')+'" data-f="'+i+'">'+f[0]+'<span class="n">'+ar(f[1])+'</span></div>'}).join("")+'</div>';
   chats.forEach(function(c,i){
    if(flt==2&&!c.th)return;if(flt==1&&i%2)return;if(flt==3&&i>1)return;if(flt==4&&(i+1)%3)return;
@@ -156,9 +156,9 @@ case "star":S.stars+=+x;sv();drawPg();toast("تمت إضافة "+x+" نجمة");
 case "gift":var nm=contacts[S.gh][0];ms[nm]=ms[nm]||[];ms[nm].push({t:S.gk+" هدية",o:1,h:nw()});toast("تم إرسال "+S.gk+" إلى "+nm);break;
 case "ask":var q=document.getElementById("aq").value.trim();if(!q)break;var sn="فريق الدعم";if(!chats.some(function(c){return c.n==sn}))chats.unshift({n:sn,s:q,t:nw()});ms[sn]=ms[sn]||[];ms[sn].push({t:q,o:1,h:nw()});setTimeout(function(){ms[sn].push({t:"شكراً لتواصلك، سنرد عليك قريباً.",o:0,h:nw()});if(document.getElementById("chat").dataset.k==sn)draw()},1000);sp.classList.remove("show");tab=0;render();open_(sn,5);break;
 case "addstory":pg("قصة جديدة");break;
-case "pubstory":var q2=document.getElementById("ns").value.trim();if(q2){stories.unshift([S.name,S.sa]);sp.classList.remove("show");render();toast(S.sa=="public"?"نُشرت القصة للعامة":"نُشرت القصة للأصدقاء")}break;
-case "vstory":toast("قصة "+d.x);break;
-case "sfl":sfl=d.x;render();break;
+case "pubstory":var q2=document.getElementById("ns").value.trim();if(q2){stories.unshift({n:S.name,a:S.sa,t:q2,h:nw(),me:1});sp.classList.remove("show");render();toast(S.sa=="public"?"نُشرت القصة للعامة":"نُشرت القصة للأصدقاء")}break;
+case "vstory":stv(+x);break;
+case "sfl":sfl=x;render();break;
 case "pub":var p=document.getElementById("np").value.trim();if(p){extra.unshift(p);sp.classList.remove("show");render();toast("تم النشر")}break;
 case "addc":var c=document.getElementById("nc").value.trim();if(c){contacts.unshift([c,nw().replace(/ .*/,"")]);sp.classList.remove("show");render();toast("تمت الإضافة")}break;
 case "nchat":sp.classList.remove("show");open_(contacts[+x][0],+x+3);break;
@@ -181,3 +181,19 @@ document.addEventListener("input",function(e){var t=e.target,d=t.dataset;
 });
 if(S.lock){var lk=document.createElement("div");lk.id="lk";lk.innerHTML='<div style="font-size:21px;font-weight:700">أدخل رمز المرور</div><input class="fi" id="lki" type="password" inputmode="numeric" maxlength="4" style="width:190px;text-align:center;font-size:26px">';document.getElementById("app").appendChild(lk);document.getElementById("lki").oninput=function(){if(this.value==S.pc)lk.remove()}}
 render();
+
+var stT,stI=0;
+function stv(i){var x=stories[i];if(!x)return;stI=i;x.seen=1;var o=document.getElementById("stv");if(o)o.remove();clearTimeout(stT);
+ var d=document.createElement("div");d.id="stv";d.className="stv";
+ d.innerHTML='<div class="stp"><i></i></div><div class="sth"><div class="av" style="width:42px;height:42px;'+bg(i+4)+'">'+esc(x.n.trim()[0])+'</div><div style="flex:1"><div class="a">'+esc(x.n)+'</div><div class="b">'+esc(x.h||"")+' • '+(x.a=="public"?"عامة":"الأصدقاء")+'</div></div><span class="sx" data-sx="x">✕</span></div><div class="stb" data-sx="nav"><div class="stt">'+esc(x.t)+'</div></div><div class="stf">'+(x.me?'<div class="sin" style="opacity:.7">قصتك ('+(x.a=="public"?"عامة":"للأصدقاء")+')</div>':'<input class="sin" id="sri" placeholder="الرد في الخاص..." autocomplete="off"><span class="sx" data-sx="send">➤</span><span class="sx'+(x.l?' lk':'')+'" data-sx="like">'+(x.l?'♥':'♡')+'</span>')+'</div>';
+ document.getElementById("app").appendChild(d);
+ var bar=d.querySelector(".stp i");bar.style.transition="width 5s linear";setTimeout(function(){bar.style.width="100%"},30);
+ stT=setTimeout(function(){stN(1)},5100);
+ var ip=document.getElementById("sri");if(ip){ip.onfocus=function(){clearTimeout(stT);bar.style.transition="none"};ip.onkeydown=function(e){if(e.key=="Enter")stR()}}}
+function stN(k){var n=stI+k;var o=document.getElementById("stv");if(n<0||n>=stories.length){clearTimeout(stT);if(o)o.remove();render();return}stv(n)}
+function stR(){var ip=document.getElementById("sri"),v=ip&&ip.value.trim();if(!v)return;var x=stories[stI];if(!chats.some(function(c){return c.n==x.n}))chats.unshift({n:x.n,s:v,t:nw()});ms[x.n]=ms[x.n]||[];ms[x.n].push({t:"↩️ رداً على القصة: "+v,o:1,h:nw()});chats.forEach(function(c){if(c.n==x.n){c.s=v;c.t=nw()}});ip.value="";toast("تم إرسال الرد");stN(1)}
+document.addEventListener("click",function(e){var t=e.target.closest("[data-sx]");if(!t)return;var k=t.dataset.sx,x=stories[stI];
+ if(k=="x"){clearTimeout(stT);document.getElementById("stv").remove();render()}
+ else if(k=="like"){x.l=!x.l;t.textContent=x.l?"♥":"♡";t.classList.toggle("lk",!!x.l);if(x.l)toast("أعجبتك القصة")}
+ else if(k=="send")stR();
+ else if(k=="nav"){var r=t.getBoundingClientRect();stN(e.clientX<r.left+r.width/2?1:-1)}});
